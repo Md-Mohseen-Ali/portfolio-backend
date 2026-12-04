@@ -1,23 +1,30 @@
 package com.portfolio.contact.controller;
 
-import com.portfolio.contact.model.Contact;
-import com.portfolio.contact.repository.ContactRepository;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
+import com.portfolio.contact.dto.ContactRequest;
+import com.portfolio.contact.dto.ContactResponse;
+import com.portfolio.contact.service.ContactService;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/contact")
-@CrossOrigin(origins = "*")
-
 public class ContactController {
 
-    @Autowired
-    private ContactRepository repository;
+    private final ContactService contactService;
+
+    public ContactController(ContactService contactService) {
+        this.contactService = contactService;
+    }
 
     @PostMapping
-    public String saveContact(@RequestBody Contact contact) {
-
-        repository.save(contact);   
-        return "Saved to database!";
+    public ResponseEntity<ContactResponse> createContact(
+            @Valid @RequestBody ContactRequest request) {
+        ContactResponse response = contactService.save(request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 }

@@ -33,7 +33,7 @@ Validation failures return HTTP 400 with a field-error map.
 
 ## Configuration
 
-The application requires these environment variables:
+Copy `.env.example` as a starting point for your local environment, then set real local values. The application requires:
 
 | Variable | Purpose |
 |---|---|
@@ -49,7 +49,7 @@ Never commit real database credentials. Configure them in your local environment
 
 1. Install JDK 17 and Maven.
 2. Create a PostgreSQL database.
-3. Set `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` and `FRONTEND_ORIGIN`.
+3. Set the database variables from `.env.example` in your shell or IDE run configuration. Spring Boot does not automatically load a dotenv file.
 4. Run `./mvnw spring-boot:run` (Windows: `mvnw.cmd spring-boot:run`).
 
 Run tests with `./mvnw test`.
@@ -69,4 +69,8 @@ ContactRepository
 PostgreSQL
 ```
 
-The API stores contact messages; it does not currently send email notifications.
+The API stores contact messages; it does not currently send email notifications. The endpoint does not yet implement rate limiting; configure throttling at the hosting platform, reverse proxy or WAF.
+
+## Database migration note
+
+Hibernate schema auto-update is retained temporarily to avoid applying an unverified migration strategy to the existing production table. Before treating this as a hardened production service, baseline the existing schema with Flyway (or another migration tool), verify it against the live database, and then disable automatic schema updates.

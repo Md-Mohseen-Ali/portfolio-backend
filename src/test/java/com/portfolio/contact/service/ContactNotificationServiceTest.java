@@ -8,10 +8,10 @@ import org.springframework.mail.javamail.JavaMailSender;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 class ContactNotificationServiceTest {
 
@@ -53,8 +53,8 @@ class ContactNotificationServiceTest {
     @Test
     void mailProviderFailureDoesNotThrowAfterContactWasSaved() {
         JavaMailSender mailSender = mock(JavaMailSender.class);
-        when(mailSender.send(any(SimpleMailMessage.class)))
-                .thenThrow(new MailSendException("Provider unavailable"));
+        doThrow(new MailSendException("Provider unavailable"))
+                .when(mailSender).send(any(SimpleMailMessage.class));
         ContactNotificationService service = new ContactNotificationService(
                 mailSender, true, "owner@example.com", "sender@example.com");
 
